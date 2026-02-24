@@ -1,0 +1,127 @@
+_schema-version: 3.3.0
+ID: bookscapmodatamodv4
+description: A simple CAP project.
+version: 1.0.0
+modules:
+- name: bookscapmodatamodv4-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: bookscapmodatamodv4-db
+  - name: uaa_bookscapmodatamodv4
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    buildpack: nodejs_buildpack
+    instances: 1
+  build-parameters:
+    builder: npm-ci
+- name: bookscapmodatamodv4-db-deployer
+  type: hdb
+  path: gen/db
+  requires:
+  - name: bookscapmodatamodv4-db
+  parameters:
+    buildpack: nodejs_buildpack
+- name: bookscapmodatamodv4-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: bookscapmodatamodv4-destination-service
+    parameters:
+      content-target: true
+  - name: bookscapmodatamodv4_html_repo_host
+    parameters:
+      service-key:
+        name: bookscapmodatamodv4_html_repo_host-key
+  - name: uaa_bookscapmodatamodv4
+    parameters:
+      service-key:
+        name: uaa_bookscapmodatamodv4-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: bookscapmodatav4approuter_bookscapmodatamodv4_html_repo_host
+          ServiceInstanceName: bookscapmodatamodv4-html5-app-host-service
+          ServiceKeyName: bookscapmodatamodv4_html_repo_host-key
+          sap.cloud.service: bookscapmodatav4approuter
+        - Authentication: OAuth2UserTokenExchange
+          Name: bookscapmodatav4approuter_uaa_bookscapmodatamodv4
+          ServiceInstanceName: bookscapmodatamodv4-xsuaa-service
+          ServiceKeyName: uaa_bookscapmodatamodv4-key
+          sap.cloud.service: bookscapmodatav4approuter
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+- name: bookscapmodatamodv4-app-content
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: bookscapmodatamodv4_html_repo_host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - bookscapmv4listrep.zip
+      name: bookscapmv4listrep
+      target-path: resources/
+- name: bookscapmv4listrep
+  type: html5
+  path: app/bookscapmv4listrep
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+resources:
+- name: bookscapmodatamodv4-db
+  type: com.sap.xs.hdi-container
+  parameters:
+    service: hana
+    service-plan: hdi-shared
+- name: bookscapmodatamodv4-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+      version: 1.0.0
+    service: destination
+    service-name: bookscapmodatamodv4-destination-service
+    service-plan: lite
+- name: bookscapmodatamodv4_html_repo_host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: bookscapmodatamodv4-html5-app-host-service
+    service-plan: app-host
+- name: uaa_bookscapmodatamodv4
+  type: org.cloudfoundry.managed-service
+  parameters:
+    path: ./xs-security.json
+    service: xsuaa
+    service-name: bookscapmodatamodv4-xsuaa-service
+    service-plan: application
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+  - builder: custom
+    commands:
+    - npm ci
+    - npx cds build --production

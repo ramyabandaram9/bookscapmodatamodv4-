@@ -1,0 +1,32 @@
+{
+  "generationParameters": {
+    "generationDate": "Thu Feb 19 2026 09:34:13 GMT+0000 (Coordinated Universal Time)",
+    "generatorPlatform": "SAP Business Application Studio",
+    "serviceType": "Local CAP",
+    "metadataFilename": "",
+    "serviceUrl": "http://localhost:4004/odata/v4/bookssrv/",
+    "appName": "bookscapmv4listrep",
+    "appTitle": "Books capm ListReport v4",
+    "appDescription": "capm v4 listreport page",
+    "appNamespace": "",
+    "ui5Theme": "sap_horizon",
+    "ui5Version": "1.144.1",
+    "enableEslint": false,
+    "enableTypeScript": false,
+    "showMockDataInfo": false,
+    "generatorVersion": "1.20.2",
+    "template": "List Report Page V4",
+    "generatorName": "SAP Fiori Application Generator",
+    "entityRelatedConfig": [
+      {
+        "type": "Main Entity",
+        "value": "BooksSet"
+      },
+      {
+        "type": "Navigation Entity",
+        "value": "chapters"
+      }
+    ],
+    "launchText": "To launch the generated app, start your CAP project:  and navigate to the following location in your browser:\n\nhttp://localhost:4004/bookscapmv4listrep/webapp/index.html"
+  }
+}
